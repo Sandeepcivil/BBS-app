@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1976d2">
+<link rel="manifest" href="manifest.json">
+<title>Pro BBS Mobile Calculator</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; padding: 10px; background: #f0f4f8; color: #222; }
+  .header { background: #1976d2; color: #fff; padding: 12px; border-radius: 8px; text-align: center; margin-bottom: 10px; }
+  .header h2 { margin: 0 0 6px 0; font-size: 18px; }
+  .meta-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .meta-row input { width: 31%; padding: 5px; border: none; border-radius: 4px; font-size: 12px; }
+  .card { background: #fff; padding: 12px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  label { font-size: 12px; font-weight: bold; color: #444; display: block; margin-bottom: 2px; }
+  input, select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+  input:disabled { background: #eee; color: #999; }
+  .preview-box { border: 2px solid #1976d2; border-radius: 8px; background: #fff; padding: 8px; text-align: center; margin-top: 10px; }
+  .stats { background: #e8f5e9; border: 1px solid #4caf50; border-radius: 5px; padding: 6px; margin-top: 6px; font-size: 13px; font-weight: bold; color: #1b5e20; }
+  .btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  button { flex: 1; padding: 10px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; color: #fff; cursor: pointer; }
+  .btn-add { background: #2e7d32; }
+  .btn-clear { background: #757575; flex: 0.5; }
+  .btn-csv { background: #0277bd; }
+  .btn-pdf { background: #c62828; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 750px; }
+  th { background: #1976d2; color: #fff; padding: 6px 4px; border: 1px solid #ccc; }
+  td { border: 1px solid #ccc; padding: 4px; text-align: center; background: #fff; }
+  tr:nth-child(even) td { background: #f9f9f9; }
+  .btn-del { background: #e53935; color: #fff; border: none; border-radius: 3px; padding: 4px 7px; font-size: 11px; }
+  .sum-table { min-width: 500px; }
+  .total-banner { background: #e3f2fd; color: #0d47a1; font-size: 16px; font-weight: bold; text-align: center; padding: 10px; border-radius: 6px; margin-top: 8px; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h2>Pro BBS Mobile Calculator</h2>
+  <div class="meta-row">
+    <input type="text" id="dwgNo" value="R1AD01-BBS" placeholder="Drawing No">
+    <input type="text" id="grade" value="M40" placeholder="Grade">
+    <input type="text" id="lap" value="50d" placeholder="Lap">
+  </div>
+</div>
+
+<div class="card no-print">
+  <div class="grid">
+    <div style="grid-column: span 2;">
+      <label>Bar Shape</label>
+      <select id="shape" onchange="onShapeChange()">
+        <option>U-Shape (2 Bends)</option>
+        <option>Straight Bar</option>
+        <option>L-Shape (1 Bend)</option>
+        <option>Stirrup (Rectangular)</option>
+        <option>Stirrup (Square)</option>
+        <option>Diamond Stirrup</option>
+        <option>Crank Bar (1 Side)</option>
+        <option>Crank Bar (Both Sides)</option>
+        <option>Chair Bar</option>
+        <option>Circular Ring / Tie</option>
+      </select>
+    </div>
+    <div><label>Bar Mark</label><input type="text" id="mark" value="t1"></div>
+    <div><label>Position</label><input type="text" id="pos" value="Top Bar"></div>
+    <div>
+      <label>Dia (mm)</label>
+      <select id="dia" onchange="updatePreview()">
+        <option value="8">8 mm</option><option value="10">10 mm</option><option value="12">12 mm</option>
+        <option value="16">16 mm</option><option value="20">20 mm</option><option value="25" selected>25 mm</option><option value="32">32 mm</option>
+      </select>
+    </div>
+    <div><label>Spacing (mm)</label><input type="text" id="spc" value="150"></div>
+    <div><label id="lblA">A (m)</label><input type="number" step="0.001" id="dimA" oninput="updatePreview()"></div>
+    <div><label id="lblB">B (m)</label><input type="number" step="0.001" id="dimB" oninput="updatePreview()"></div>
+    <div><label id="lblC">C (m)</label><input type="number" step="0.001" id="dimC" oninput="updatePreview()"></div>
+    <div><label id="lblD">D (m)</label><input type="number" step="0.001" id="dimD" oninput="updatePreview()"></div>
+    <div><label id="lblE">E (m)</label><input type="number" step="0.001" id="dimE" oninput="updatePreview()"></div>
+    <div><label id="lblF">F (m)</label><input type="number" step="0.001" id="dimF" oninput="updatePreview()"></div>
+    <div><label id="lblG">G (m)</label><input type="number" step="0.001" id="dimG" oninput="updatePreview()"></div>
+    <div><label>Bend Ded (x*d)</label><input type="number" step="0.5" id="dedX" value="2" oninput="updatePreview()"></div>
+    <div style="grid-column: span 2;"><label>No. of Bars (Qty)</label><input type="number" id="qty" value="4" oninput="updatePreview()"></div>
+  </div>
+
+  <div class="preview-box">
+    <svg id="previewSvg" width="280" height="120" viewBox="0 0 280 120"></svg>
+    <div class="stats" id="previewStats">Cut Len: 0.000 m | Total Wt: 0.00 Kg</div>
+  </div>
+
+  <div class="btns">
+    <button class="btn-add" onclick="addBar()">+ Add to BBS Table</button>
+    <button class="btn-clear" onclick="clearAll()">Clear</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 8px 0; font-size:15px;">BBS Schedule Table</h3>
+  <div class="table-wrap">
+    <table id="bbsTable">
+      <thead>
+        <tr>
+          <th>SN</th><th>Mark</th><th>Dia</th><th>Spc</th><th>Shape Sketch</th><th>Pos</th>
+          <th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th>
+          <th>Ded</th><th>CutLen</th><th>Qty</th>
+          <th>8mm</th><th>10mm</th><th>12mm</th><th>16mm</th><th>20mm</th><th>25mm</th><th>32mm</th>
+          <th class="no-print">Del</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 8px 0; font-size:15px;">Dia-Wise Summary</h3>
+  <div class="table-wrap">
+    <table class="sum-table" id="sumTable">
+      <thead>
+        <tr><th>Parameter</th><th>8mm</th><th>10mm</th><th>12mm</th><th>16mm</th><th>20mm</th><th>25mm</th><th>32mm</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="total-banner" id="grandTotal">Total Weight: 0.00 Kg | 0.000 MT</div>
+  <div class="btns no-print">
+    <button class="btn-csv" onclick="exportCSV()">Export Excel (CSV)</button>
+    <button class="btn-pdf" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</div>
+
+<script>
+const DIAS = [8, 10, 12, 16, 20, 25, 32];
+const UNIT_WTS = {};
+DIAS.forEach(d => UNIT_WTS[d] = Number(((d * d) / 162).toFixed(3)));
+
+const SHAPE_CONFIG = {
+  "Straight Bar":          { fields: ["A"], labels: { A: "A (Length)" }, def: { A: 6.0 } },
+  "L-Shape (1 Bend)":      { fields: ["A","B"], labels: { A: "A (Hook)", B: "B (Span)" }, def: { A: 0.5, B: 3.0 } },
+  "U-Shape (2 Bends)":     { fields: ["A","B","C"], labels: { A: "A (L-Hook)", B: "B (Span)", C: "C (R-Hook)" }, def: { A: 0.885, B: 9.43, C: 0.885 } },
+  "Stirrup (Rectangular)": { fields: ["A","B","C","D","E"], labels: { A: "A (W)", B: "B (H)", C: "C (W)", D: "D (H)", E: "E (1 Hook)" }, def: { A: 0.32, B: 0.82, C: 0.32, D: 0.82, E: 0.1 } },
+  "Stirrup (Square)":      { fields: ["A","B"], labels: { A: "A (Side)", B: "B (1 Hook)" }, def: { A: 0.3, B: 0.1 } },
+  "Diamond Stirrup":       { fields: ["A","B","C","D","E"], labels: { A: "A (S1)", B: "B (S2)", C: "C (S3)", D: "D (S4)", E: "E (1 Hook)" }, def: { A: 0.25, B: 0.25, C: 0.25, D: 0.25, E: 0.1 } },
+  "Crank Bar (1 Side)":    { fields: ["A","B","C","D"], labels: { A: "A (Left)", B: "B (Crank)", C: "C (Right)", D: "D (Hook)" }, def: { A: 1.0, B: 0.45, C: 2.0, D: 0.3 } },
+  "Crank Bar (Both Sides)":{ fields: ["A","B","C","D","E","F","G"], labels: { A: "A (L-Hook)", B: "B (Left)", C: "C (L-Crank)", D: "D (Mid)", E: "E (R-Crank)", F: "F (Right)", G: "G (R-Hook)" }, def: { A: 0.2, B: 1.0, C: 0.4, D: 3.0, E: 0.4, F: 1.0, G: 0.2 } },
+  "Chair Bar":             { fields: ["A","B","C","D","E"], labels: { A: "A (L-Leg)", B: "B (L-Ht)", C: "C (Top)", D: "D (R-Ht)", E: "E (R-Leg)" }, def: { A: 0.3, B: 0.15, C: 0.4, D: 0.15, E: 0.3 } },
+  "Circular Ring / Tie":   { fields: ["A","B"], labels: { A: "A (Ring Dia)", B: "B (1 Hook)" }, def: { A: 0.4, B: 0.1 } }
+};
+
+let rows = [];
+
+function getShapeSVG(shape, vals, w=280, h=120, mini=false) {
+  const sw = mini ? 2.5 : 4;
+  const fs = mini ? 8 : 11;
+  const txt = (x, y, t, col="#0d47a1") => `<text x="${x}" y="${y}" font-size="${fs}" font-weight="bold" fill="${col}" text-anchor="middle">${t}</text>`;
+  const lv = k => (mini || !vals) ? k : `${k}=${(vals[k]||0).toFixed(2)}`;
+  if (shape === "Straight Bar")
+    return `<line x1="25" y1="60" x2="255" y2="60" stroke="#222" stroke-width="${sw}"/>` + txt(140, 48, lv("A"), "#d32f2f");
+  if (shape === "L-Shape (1 Bend)")
+    return `<polyline points="50,20 50,90 230,90" fill="none" stroke="#222" stroke-width="${sw}"/>` + txt(28, 55, lv("A")) + txt(140, 108, lv("B"), "#d32f2f");
+  if (shape === "U-Shape (2 Bends)")
+    return `<polyline points="45,25 45,90 235,90 235,25" fill="none" stroke="#222" stroke-width="${sw}"/>` + txt(26, 55, lv("A")) + txt(140, 108, lv("B"), "#d32f2f") + txt(255, 55, lv("C"));
+  if (shape === "Stirrup (Rectangular)" || shape === "Stirrup (Square)") {
+    const extra = shape === "Stirrup (Rectangular)" ? txt(140,108,lv("C"))+txt(42,60,lv("D"))+txt(115,62,lv("E"),"#d32f2f") : txt(125,62,lv("B"),"#d32f2f");
+    return `<rect x="75" y="25" width="130" height="65" fill="none" stroke="#222" stroke-width="${sw}"/><line x1="75" y1="25" x2="96" y2="44" stroke="#d32f2f" stroke-width="${sw-1}"/>` + txt(140, 18, lv("A")) + txt(238, 60, lv("B")) + extra;
+  }
+  if (shape === "Diamond Stirrup")
+    return `<polygon points="140,15 210,60 140,105 70,60" fill="none" stroke="#222" stroke-width="${sw}"/>` + txt(185,32,lv("A")) + txt(185,95,lv("B")) + txt(95,95,lv("C")) + txt(95,32,lv("D"));
+  if (shape === "Crank Bar (1 Side)")
+    return `<polyline points="25,90 105,90 140,35 235,35 235,70" fill="none" stroke="#222" stroke-width="${sw}"/>` + txt(65,107,lv("A")) + txt(110,58,lv("B"),"#d32f2f") + txt(185,25,lv("C")) + txt(258,55,lv("D"));
+  if (shape === "Crank Bar (Both Sides)")
+    return `<polyline points="20,95 20,70 60,70 88,35 192,35 220,70 260,70 260,95" fill="none" stroke="#222" stroke-width="${sw}"/>` + txt(140,24,lv("D"),"#d32f2f") + txt(40,86,lv("B")) + txt(240,86,lv("F"));
+  if (shape === "Chair Bar")
+    return `<polyline points="30,90 85,90 85,35 195,35 195,90 250,90" fill="none" stroke="#222" stroke-width="${sw}"/>` + txt(58,107,lv("A")) + txt(68,62,lv("B"),"#d32f2f") + txt(140,25,lv("C")) + txt(215,62,lv("D"),"#d32f2f") + txt(222,107,lv("E"));
+  return `<circle cx="140" cy="60" r="40" fill="none" stroke="#222" stroke-width="${sw}"/><line x1="140" y1="20" x2="162" y2="38" stroke="#d32f2f" stroke-width="${sw-1}"/>` + txt(140,64,lv("A")) + txt(198,28,lv("B"),"#d32f2f");
+}
+
+function onShapeChange() {
+  const s = document.getElementById("shape").value;
+  const cfg = SHAPE_CONFIG[s];
+  ["A","B","C","D","E","F","G"].forEach(k => {
+    const el = document.getElementById("dim" + k);
+    const lb = document.getElementById("lbl" + k);
+    if (cfg.fields.includes(k)) {
+      el.disabled = false;
+      lb.innerText = cfg.labels[k] + " (m)";
+      el.value = cfg.def[k] ?? "";
+    } else {
+      el.disabled = true;
+      lb.innerText = k + " (m)";
+      el.value = "";
+    }
+  });
+  updatePreview();
+}
+
+function calcCurrent() {
+  const shape = document.getElementById("shape").value;
+  const dia = Number(document.getElementById("dia").value);
+  const dedX = Number(document.getElementById("dedX").value) || 0;
+  const qty = Number(document.getElementById("qty").value) || 1;
+  const vals = {};
+  ["A","B","C","D","E","F","G"].forEach(k => vals[k] = Number(document.getElementById("dim" + k).value) || 0);
+  const dM = dia / 1000, uDed = dedX * dM;
+  let ded = 0, cut = 0;
+  if (shape === "Straight Bar") { cut = vals.A; }
+  else if (shape === "L-Shape (1 Bend)") { ded = uDed; cut = vals.A + vals.B - ded; }
+  else if (shape === "U-Shape (2 Bends)") { ded = 2 * uDed; cut = vals.A + vals.B + vals.C - ded; }
+  else if (shape === "Stirrup (Rectangular)") { ded = 12 * dM; cut = vals.A + vals.B + vals.C + vals.D + 2*vals.E - ded; }
+  else if (shape === "Stirrup (Square)") { ded = 12 * dM; cut = 4*vals.A + 2*vals.B - ded; }
+  else if (shape === "Diamond Stirrup") { ded = 12 * dM; cut = vals.A + vals.B + vals.C + vals.D + 2*vals.E - ded; }
+  else if (shape === "Crank Bar (1 Side)") { ded = 2 * uDed; cut = vals.A + vals.B + vals.C + vals.D - ded; }
+  else if (shape === "Crank Bar (Both Sides)") { ded = 4 * uDed; cut = vals.A+vals.B+vals.C+vals.D+vals.E+vals.F+vals.G - ded; }
+  else if (shape === "Chair Bar") { ded = 4 * uDed; cut = vals.A+vals.B+vals.C+vals.D+vals.E - ded; }
+  else { cut = Math.PI * vals.A + 2 * vals.B; }
+  const totalLen = cut * qty;
+  const totalWt = totalLen * UNIT_WTS[dia];
+  return { shape, dia, qty, vals, ded, cut, totalLen, totalWt };
+}
+
+function updatePreview() {
+  const r = calcCurrent();
+  document.getElementById("previewSvg").innerHTML = getShapeSVG(r.shape, r.vals, 280, 120, false);
+  document.getElementById("previewStats").innerText = `Cut: ${r.cut.toFixed(3)}m | Ded: -${r.ded.toFixed(3)}m | Wt: ${r.totalWt.toFixed(2)} Kg`;
+}
+
+function addBar() {
+  const r = calcCurrent();
+  if (r.cut <= 0 || r.qty <= 0) return alert("Cut length aur Qty 0 se bade hone chahiye!");
+  rows.push({
+    mark: document.getElementById("mark").value || "B1",
+    pos: document.getElementById("pos").value || "Main",
+    spc: document.getElementById("spc").value || "-",
+    ...r
+  });
+  renderTables();
+}
+
+function delRow(i) { rows.splice(i, 1); renderTables(); }
+function clearAll() { if (confirm("Poora table clear karein?")) { rows = []; renderTables(); } }
+
+function renderTables() {
+  const tb = document.querySelector("#bbsTable tbody");
+  tb.innerHTML = "";
+  const dLens = {}; DIAS.forEach(d => dLens[d] = 0);
+
+  rows.forEach((r, idx) => {
+    dLens[r.dia] += r.totalLen;
+    const dCols = DIAS.map(d => d === r.dia ? `<td>${r.totalLen.toFixed(2)}</td>` : "<td></td>").join("");
+    const dims = ["A","B","C","D","E","F","G"].map(k => `<td>${r.vals[k] ? r.vals[k].toFixed(2) : ""}</td>`).join("");
+    const svg = `<svg width="95" height="36" viewBox="0 0 280 120">${getShapeSVG(r.shape, null, 280, 120, true)}</svg>`;
+    tb.innerHTML += `<tr>
+      <td>${idx+1}</td><td>${r.mark}</td><td>${r.dia}</td><td>${r.spc}</td><td>${svg}</td><td>${r.pos}</td>
+      ${dims}<td>${r.ded.toFixed(3)}</td><td>${r.cut.toFixed(3)}</td><td>${r.qty}</td>${dCols}
+      <td class="no-print"><button class="btn-del" onclick="delRow(${idx})">X</button></td>
+    </tr>`;
+  });
+
+  const sb = document.querySelector("#sumTable tbody");
+  let totKg = 0;
+  const wts = DIAS.map(d => { const w = dLens[d] * UNIT_WTS[d]; totKg += w; return w; });
+  sb.innerHTML =
+    `<tr><td><b>Total Len (m)</b></td>${DIAS.map(d => `<td>${dLens[d].toFixed(2)}</td>`).join("")}</tr>` +
+    `<tr><td><b>Unit Wt (kg/m)</b></td>${DIAS.map(d => `<td>${UNIT_WTS[d].toFixed(3)}</td>`).join("")}</tr>` +
+    `<tr><td><b>Weight (kg)</b></td>${wts.map(w => `<td>${w.toFixed(2)}</td>`).join("")}</tr>` +
+    `<tr><td><b>Weight (MT)</b></td>${wts.map(w => `<td>${(w/1000).toFixed(3)}</td>`).join("")}</tr>`;
+  document.getElementById("grandTotal").innerText = `Total Weight: ${totKg.toFixed(2)} Kg | ${(totKg/1000).toFixed(3)} MT`;
+}
+
+function exportCSV() {
+  if (!rows.length) return alert("Pehle koi bar add karein!");
+  let csv = `Drawing No,${document.getElementById("dwgNo").value},Grade,${document.getElementById("grade").value},Lap,${document.getElementById("lap").value}\n\n`;
+  csv += "SN,Mark,Dia,Spacing,Shape,Position,A,B,C,D,E,F,G,Bend Ded,Cut Len,Qty," + DIAS.map(d=>d+"mm").join(",") + "\n";
+  rows.forEach((r, i) => {
+    const dc = DIAS.map(d => d === r.dia ? r.totalLen.toFixed(2) : "").join(",");
+    const dm = ["A","B","C","D","E","F","G"].map(k => r.vals[k] || "").join(",");
+    csv += `${i+1},${r.mark},${r.dia},${r.spc},${r.shape},${r.pos},${dm},${r.ded.toFixed(3)},${r.cut.toFixed(3)},${r.qty},${dc}\n`;
+  });
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "BBS_Mobile_Schedule.csv";
+  a.click();
+}
+
+onShapeChange();
+renderTables();
+</script>
+</body>
+</html>
