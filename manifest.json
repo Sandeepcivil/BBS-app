@@ -1,8 +1,17 @@
 {
   "name": "Pro BBS Calculator",
   "short_name": "BBS Calc",
+  "description": "Civil Engineering Bar Bending Schedule (BBS) Calculator with live bar shapes, dia-wise summary, and Excel/PDF export.",
   "start_url": "index.html",
   "display": "standalone",
   "background_color": "#1976d2",
-  "theme_color": "#1976d2"
+  "theme_color": "#1976d2",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2942/2942544.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
